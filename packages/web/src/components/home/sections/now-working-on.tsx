@@ -10,7 +10,7 @@ export function NowWorkingOn() {
   const error = useContextStore(({errors}) => errors.myLinearIssues);
 
   const inProgressTickets = myLinearIssues.filter(
-    ({status}) => status.toLowerCase() === "in progress" && !isReviewStatus(status),
+    ({status, status_type}) => status_type === "started" && !isReviewStatus(status),
   );
 
   return (
@@ -22,7 +22,7 @@ export function NowWorkingOn() {
         </span>
       </div>
       <div className="flex items-center gap-2 overflow-x-auto flex-1 scrollbar-thin">
-        {loading.myLinearIssues ? (
+        {loading.myLinearIssues && myLinearIssues.length === 0 ? (
           <Bone className="h-5 w-48" />
         ) : error ? (
           <span className="text-[11px] text-red-300 italic">Couldn't load Linear issues</span>
@@ -53,7 +53,7 @@ export function NowWorkingOn() {
           ))
         )}
       </div>
-      {!loading.myLinearIssues && inProgressTickets.length > 0 && (
+      {inProgressTickets.length > 0 && (
         <span className="shrink-0 text-[10px] uppercase tracking-wider text-muted-foreground/70 pl-2 border-l border-border/60">
           {inProgressTickets.length}
         </span>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useContextStore } from "@/stores/context-store";
 import { WATCHED_REPOS } from "@dashboard/shared";
+import { AUTO_REFRESH_MS, REFOCUS_REFRESH_MS } from "@/lib/constants";
 import { Header } from "./sections/header";
 import { LiveAlerts } from "./sections/live-alerts";
 import { NextActions } from "./sections/next-actions";
@@ -26,6 +27,26 @@ export function HomeView() {
     setLastRefresh(new Date());
     setRefreshing(false);
   }, [fetchAll]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") void handleRefresh();
+    }, AUTO_REFRESH_MS);
+    return () => clearInterval(id);
+  }, [handleRefresh]);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastRefresh.getTime() > REFOCUS_REFRESH_MS
+      ) {
+        void handleRefresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [handleRefresh, lastRefresh]);
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden h-screen bg-background text-foreground">

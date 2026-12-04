@@ -5,6 +5,7 @@ export interface LinearUser {
 
 export interface LinearState {
   name: string;
+  type?: string;
 }
 
 export interface LinearChild {
@@ -23,6 +24,7 @@ export interface LinearIssue {
   priorityLabel: string;
   state: LinearState;
   assignee: LinearUser | null;
+  labels: { nodes: { name: string }[] };
   children: { nodes: LinearChild[] };
 }
 

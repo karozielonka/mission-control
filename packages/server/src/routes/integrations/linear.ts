@@ -7,6 +7,13 @@ import { mapWithConcurrency, runIntegration } from './shared.js';
 
 const isReviewStatus = (status: string): boolean => /\breview\b/i.test(status);
 
+const TYPE_LABELS = ['Bug', 'prod-issue', 'Feature', 'Improvement', 'tech-debt', 'Task', 'Sub-task'];
+
+function issueType(issue: UpstreamLinearIssue): string | null {
+  const names = new Set(issue.labels.nodes.map((l) => l.name.toLowerCase()));
+  return TYPE_LABELS.find((label) => names.has(label.toLowerCase())) ?? null;
+}
+
 function mapLinearIssue(issue: UpstreamLinearIssue): LinearIssue {
   const subtasks: LinearSubtask[] = issue.children.nodes.map((child) => ({
     key: child.identifier,
@@ -17,8 +24,9 @@ function mapLinearIssue(issue: UpstreamLinearIssue): LinearIssue {
     key: issue.identifier,
     summary: issue.title,
     status: issue.state.name,
+    status_type: issue.state.type ?? null,
     assignee: issue.assignee?.name ?? null,
-    issue_type: 'Issue',
+    issue_type: issueType(issue),
     story_points: issue.estimate ?? null,
     priority: issue.priorityLabel || 'None',
     url: issue.url,

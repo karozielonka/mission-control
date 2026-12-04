@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { CheckCircle2, Eye, GitMerge, Zap } from "lucide-react";
+import { CheckCircle2, Eye, FlaskConical, GitMerge, PencilLine, XCircle, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useContextStore } from "@/stores/context-store";
 import { useNow } from "@/lib/use-now";
@@ -11,6 +11,7 @@ const MAX_ACTIONS = 3;
 export function NextActions() {
   const pullRequests = useContextStore(({pullRequests}) => pullRequests);
   const reviewRequestedPRs = useContextStore(({reviewRequestedPRs}) => reviewRequestedPRs);
+  const testingIssues = useContextStore(({unassignedTestingIssues}) => unassignedTestingIssues);
   const now = useNow();
 
   const nextActions = useMemo<ActionItem[]>(() => {
@@ -33,11 +34,27 @@ export function NextActions() {
       });
     }
 
-    // 2. My own approved PRs ready to merge
+    const openPrs = pullRequests.filter((pr) => pr.state === "open");
+    for (const pr of openPrs) {
+      if (items.length >= MAX_ACTIONS) break;
+      const ciFailed = pr.checks_state === "failure";
+      if (!ciFailed && pr.review_state !== "changes_requested") continue;
+      items.push({
+        id: `fix-${pr.repo}-${pr.number}`,
+        tone: "red",
+        icon: ciFailed ? <XCircle className="h-4 w-4" /> : <PencilLine className="h-4 w-4" />,
+        primary: ciFailed ? `CI failing on your PR #${pr.number}` : `Changes requested on #${pr.number}`,
+        secondary: `${pr.repo} · ${pr.title}`,
+        actionLabel: "Open PR",
+        url: pr.url,
+      });
+    }
+
     if (items.length < MAX_ACTIONS) {
       const approved = pullRequests.filter(
         (pr) =>
           pr.review_state === "approved" &&
+          pr.checks_state !== "failure" &&
           pr.state !== "merged" &&
           pr.state !== "closed" &&
           pr.state !== "draft",
@@ -56,8 +73,21 @@ export function NextActions() {
       }
     }
 
+    const [testing] = testingIssues;
+    if (items.length < MAX_ACTIONS && testing) {
+      items.push({
+        id: `test-${testing.key}`,
+        tone: "blue",
+        icon: <FlaskConical className="h-4 w-4" />,
+        primary: `Pick up ${testing.key} for testing`,
+        secondary: testing.summary,
+        actionLabel: "Open ticket",
+        url: testing.url,
+      });
+    }
+
     return items;
-  }, [reviewRequestedPRs, pullRequests, now]);
+  }, [reviewRequestedPRs, pullRequests, testingIssues, now]);
 
   return (
     <div

@@ -47,8 +47,9 @@ const ISSUE_FIELDS = `
   url
   estimate
   priorityLabel
-  state { name }
+  state { name type }
   assignee { id name }
+  labels { nodes { name } }
   children { nodes { id identifier title state { name } } }
 `;
 

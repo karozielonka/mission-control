@@ -14,9 +14,11 @@ export const priorityRank: Record<string, number> = {
 };
 
 export const issueTypeStyle: Record<string, string> = {
-  epic: "bg-purple-500/20 text-purple-400 border-purple-500/30",
-  story: "bg-green-500/20 text-green-400 border-green-500/30",
   bug: "bg-red-500/20 text-red-400 border-red-500/30",
+  "prod-issue": "bg-red-500/20 text-red-400 border-red-500/30",
+  feature: "bg-purple-500/20 text-purple-400 border-purple-500/30",
+  improvement: "bg-green-500/20 text-green-400 border-green-500/30",
+  "tech-debt": "bg-amber-500/20 text-amber-400 border-amber-500/30",
   task: "bg-blue-500/20 text-blue-400 border-blue-500/30",
   subtask: "bg-zinc-500/20 text-zinc-400 border-zinc-500/30",
   "sub-task": "bg-zinc-500/20 text-zinc-400 border-zinc-500/30",

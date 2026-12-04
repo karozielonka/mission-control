@@ -40,7 +40,7 @@ export function TestingPanel() {
         </Badge>
       </div>
       <div className="overflow-y-auto flex-1 divide-y divide-border">
-        {loading ? (
+        {loading && total === 0 ? (
           <>
             {[0, 1, 2].map((i) => (
               <IssueRowSkeleton key={i} />

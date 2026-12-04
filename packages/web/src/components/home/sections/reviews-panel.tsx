@@ -66,13 +66,13 @@ export function ReviewsPanel() {
       <div className="overflow-y-auto flex-1">
         <MineInCodeReview
           tickets={codeReviewTickets}
-          loading={!!loading.myLinearIssues}
+          loading={!!loading.myLinearIssues && myLinearIssues.length === 0}
           error={errors.myLinearIssues}
           pullRequests={pullRequests}
         />
         <AwaitingMyReview
           prs={sortedReviewRequestedPRs}
-          loading={!!loading.reviewRequestedPRs}
+          loading={!!loading.reviewRequestedPRs && reviewRequestedPRs.length === 0}
           error={errors.reviewRequestedPRs}
         />
       </div>

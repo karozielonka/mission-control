@@ -47,7 +47,8 @@ export function WaitingBadge({ since }: { since: string }) {
   );
 }
 
-export function IssueTypeBadge({ type }: { type: string }) {
+export function IssueTypeBadge({ type }: { type: string | null }) {
+  if (!type) return null;
   return (
     <Badge
       className={cn("text-[11px] px-1.5 py-0", issueTypeStyle[type.toLowerCase()] ?? issueTypeStyle.task)}
