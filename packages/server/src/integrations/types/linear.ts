@@ -34,8 +34,8 @@ export interface LinearAttachment {
 
 export interface LinearHistoryEntry {
   createdAt: string;
-  fromState: { name: string } | null;
-  toState: { name: string } | null;
+  fromState: { name: string; type: string } | null;
+  toState: { name: string; type: string } | null;
   actor?: { id: string } | null;
   fromAssignee?: { id: string } | null;
   toAssignee?: { id: string } | null;

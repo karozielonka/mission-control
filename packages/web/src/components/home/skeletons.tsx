@@ -37,19 +37,3 @@ export function IssueRowSkeleton() {
     </div>
   );
 }
-
-export function SentryRowSkeleton() {
-  return (
-    <div className="flex items-center gap-2.5 px-5 py-2.5">
-      <Bone className="h-3.5 w-3.5 rounded-full shrink-0" />
-      <div className="flex-1 min-w-0 space-y-1.5">
-        <Bone className="h-4 w-5/6" />
-        <div className="flex gap-2">
-          <Bone className="h-3 w-12 rounded-full" />
-          <Bone className="h-3 w-8" />
-          <Bone className="h-3 w-10" />
-        </div>
-      </div>
-    </div>
-  );
-}

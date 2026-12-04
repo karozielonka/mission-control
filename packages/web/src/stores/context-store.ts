@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { LinearIssue, PrAlert, PullRequest, ReviewRequestedPR, SentryIssue } from "@/lib/api";
+import type { LinearIssue, PrAlert, PullRequest, ReviewRequestedPR } from "@/lib/api";
 import * as api from "@/lib/api";
 
 interface ContextState {
@@ -8,21 +8,21 @@ interface ContextState {
   unassignedTestingIssues: LinearIssue[];
   pullRequests: PullRequest[];
   reviewRequestedPRs: ReviewRequestedPR[];
-  sentryIssuesByEnv: Record<string, SentryIssue[]>;
   alerts: PrAlert[];
+  dismissedAlertIds: Set<string>;
   loading: Record<string, boolean>;
   errors: Record<string, string | null>;
   setAlerts: (alerts: PrAlert[]) => void;
   dismissAlert: (id: string) => void;
+  refreshAlerts: () => Promise<void>;
   fetchMyLinearIssues: () => Promise<void>;
   fetchCyclePickupCandidates: () => Promise<void>;
   fetchUnassignedTestingIssues: () => Promise<void>;
   fetchPullRequests: (repos: string[]) => Promise<void>;
   fetchReviewRequestedPRs: () => Promise<void>;
-  fetchSentryIssues: (environment: string) => Promise<void>;
   /** Fetch everything in parallel. Used for both initial load and manual refresh
    *  so the two paths can't drift. */
-  fetchAll: (repos: string[], sentryEnvs: string[]) => Promise<void>;
+  fetchAll: (repos: string[]) => Promise<void>;
 }
 
 function describeError(err: unknown): string {
@@ -61,13 +61,22 @@ export const useContextStore = create<ContextState>((set, get) => {
     unassignedTestingIssues: [],
     pullRequests: [],
     reviewRequestedPRs: [],
-    sentryIssuesByEnv: {},
     alerts: [],
+    dismissedAlertIds: new Set(),
     loading: {},
     errors: {},
 
-    setAlerts: (alerts) => set({ alerts }),
-    dismissAlert: (id) => set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) })),
+    setAlerts: (alerts) =>
+      set((s) => ({ alerts: alerts.filter((a) => !s.dismissedAlertIds.has(a.id)) })),
+    dismissAlert: (id) =>
+      set((s) => ({
+        alerts: s.alerts.filter((a) => a.id !== id),
+        dismissedAlertIds: new Set(s.dismissedAlertIds).add(id),
+      })),
+    refreshAlerts: () =>
+      run("alerts", api.refreshAlerts, (s, alerts) => ({
+        alerts: alerts.filter((a) => !s.dismissedAlertIds.has(a.id)),
+      })),
 
     fetchMyLinearIssues: () =>
       run("myLinearIssues", api.getMyLinearIssues, (_, myLinearIssues) => ({ myLinearIssues })),
@@ -96,16 +105,7 @@ export const useContextStore = create<ContextState>((set, get) => {
         reviewRequestedPRs,
       })),
 
-    fetchSentryIssues: (environment: string) =>
-      run(
-        `sentryIssues_${environment}`,
-        () => api.getSentryIssues(environment),
-        (s, issues) => ({
-          sentryIssuesByEnv: { ...s.sentryIssuesByEnv, [environment]: issues },
-        }),
-      ),
-
-    fetchAll: async (repos: string[], sentryEnvs: string[]) => {
+    fetchAll: async (repos: string[]) => {
       const s = get();
       await Promise.all([
         s.fetchMyLinearIssues(),
@@ -113,7 +113,7 @@ export const useContextStore = create<ContextState>((set, get) => {
         s.fetchUnassignedTestingIssues(),
         s.fetchPullRequests(repos),
         s.fetchReviewRequestedPRs(),
-        ...sentryEnvs.map((env) => s.fetchSentryIssues(env)),
+        s.refreshAlerts(),
       ]);
     },
   };

@@ -1,7 +1,6 @@
 import { useMemo } from "react";
-import { Bug, CheckCircle2, Eye, GitMerge, Zap } from "lucide-react";
+import { CheckCircle2, Eye, GitMerge, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { DEFAULT_SENTRY_ENV } from "@/config";
 import { useContextStore } from "@/stores/context-store";
 import { useNow } from "@/lib/use-now";
 import { NextActionRow, type ActionItem } from "../next-action-row";
@@ -12,7 +11,6 @@ const MAX_ACTIONS = 3;
 export function NextActions() {
   const pullRequests = useContextStore(({pullRequests}) => pullRequests);
   const reviewRequestedPRs = useContextStore(({reviewRequestedPRs}) => reviewRequestedPRs);
-  const sentryIssuesByEnv = useContextStore(({sentryIssuesByEnv}) => sentryIssuesByEnv);
   const now = useNow();
 
   const nextActions = useMemo<ActionItem[]>(() => {
@@ -58,27 +56,8 @@ export function NextActions() {
       }
     }
 
-    // 3. Top default-env Sentry errors by count
-    if (items.length < MAX_ACTIONS) {
-      const prodErrors = [...(sentryIssuesByEnv[DEFAULT_SENTRY_ENV] ?? [])].sort(
-        (a, b) => b.count - a.count,
-      );
-      for (const err of prodErrors) {
-        if (items.length >= MAX_ACTIONS) break;
-        items.push({
-          id: `sentry-${err.id}`,
-          tone: "red",
-          icon: <Bug className="h-4 w-4" />,
-          primary: err.title,
-          secondary: `${DEFAULT_SENTRY_ENV} · ${err.count.toLocaleString()}× · last seen ${timeAgo(err.last_seen, now)}`,
-          actionLabel: "Open in Sentry",
-          url: err.url,
-        });
-      }
-    }
-
     return items;
-  }, [reviewRequestedPRs, pullRequests, sentryIssuesByEnv, now]);
+  }, [reviewRequestedPRs, pullRequests, now]);
 
   return (
     <div

@@ -1,9 +1,4 @@
-import {
-  AGE_STALE_HOURS,
-  AGE_WARM_HOURS,
-  SENTRY_SCORE_HIGH,
-  SENTRY_SCORE_MED,
-} from "@/lib/constants";
+import { AGE_STALE_HOURS, AGE_WARM_HOURS } from "@/lib/constants";
 import { priorityRank } from "@/lib/styles";
 
 export type StalenessTier = "fresh" | "warm" | "stale";
@@ -52,38 +47,6 @@ export function staleness(dateStr: string, now: number): Staleness {
     label,
     pill: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
     title: "Open less than a day",
-  };
-}
-
-export function sentryScore(issue: { count: number; last_seen: string }, now: number): number {
-  const hrs = (now - new Date(issue.last_seen).getTime()) / 3_600_000;
-  const r = hrs < 1 ? 1.0 : hrs < 6 ? 0.7 : hrs < 24 ? 0.4 : 0.1;
-  return issue.count * r;
-}
-
-export function sentryTier(
-  issue: { count: number; last_seen: string },
-  now: number,
-): {
-  titleClass: string;
-  pill: string;
-} {
-  const score = sentryScore(issue, now);
-  if (score > SENTRY_SCORE_HIGH) {
-    return {
-      titleClass: "text-red-200 font-medium",
-      pill: "bg-red-500/20 text-red-300 border-red-500/40",
-    };
-  }
-  if (score > SENTRY_SCORE_MED) {
-    return {
-      titleClass: "",
-      pill: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-    };
-  }
-  return {
-    titleClass: "",
-    pill: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
   };
 }
 

@@ -1,4 +1,3 @@
-import { execFile } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import type { FastifyBaseLogger } from 'fastify';
 import {
@@ -29,6 +28,7 @@ export const prEvents = new EventEmitter();
 let recent: PrAlert[] = [];
 let lastPrs: Map<string, Snapshot> | undefined;
 let lastReviewRequests: Set<string> | undefined;
+let inFlight: Promise<void> | undefined;
 
 export const getRecentAlerts = (): PrAlert[] => recent;
 
@@ -73,18 +73,6 @@ function alertOf(
   };
 }
 
-const escapeAppleScript = (text: string) => text.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-
-function notifyMac(alert: PrAlert, log: FastifyBaseLogger) {
-  if (process.platform !== 'darwin') return;
-  const script =
-    `display notification "${escapeAppleScript(alert.title)}" ` +
-    `with title "Mission Control" subtitle "${escapeAppleScript(alert.text)}" sound name "Glass"`;
-  execFile('osascript', ['-e', script], (err) => {
-    if (err) log.warn({ err }, 'macOS notification failed');
-  });
-}
-
 async function checkMyPrs(at: string): Promise<PrAlert[]> {
   const prs = (await Promise.all(WATCHED_REPOS.map((repo) => loadMyPullRequests(repo)))).flat();
   const before = lastPrs;
@@ -119,6 +107,25 @@ async function checkReviewRequests(at: string): Promise<PrAlert[]> {
     );
 }
 
+function stillRelevant(alert: PrAlert): boolean {
+  if (alert.kind === 'review_requested') return lastReviewRequests?.has(alert.url) ?? true;
+  if (!lastPrs) return true;
+  const pr = lastPrs.get(alert.url);
+  if (!pr) return false;
+  switch (alert.kind) {
+    case 'ci_passed':
+      return pr.checks_state === 'success';
+    case 'ci_failed':
+      return pr.checks_state === 'failure';
+    case 'approved':
+      return pr.review_state === 'approved';
+    case 'changes_requested':
+      return pr.review_state === 'changes_requested';
+    case 'conflict':
+      return pr.mergeable_state === 'dirty';
+  }
+}
+
 async function poll(log: FastifyBaseLogger) {
   const at = new Date().toISOString();
   const results = await Promise.allSettled([checkMyPrs(at), checkReviewRequests(at)]);
@@ -127,10 +134,21 @@ async function poll(log: FastifyBaseLogger) {
     if (result.status === 'fulfilled') fresh.push(...result.value);
     else log.error({ err: result.reason }, 'PR watcher poll failed');
   }
-  if (fresh.length === 0) return;
-  recent = [...fresh, ...recent].slice(0, MAX_RECENT);
-  for (const alert of fresh) notifyMac(alert, log);
-  prEvents.emit('alerts', fresh);
+  const kept = recent.filter(stillRelevant);
+  const pruned = kept.length !== recent.length;
+  recent = [...fresh, ...kept].slice(0, MAX_RECENT);
+  if (fresh.length > 0) prEvents.emit('alerts', fresh);
+  if (pruned) prEvents.emit('recent', recent);
+}
+
+export function pollNow(log: FastifyBaseLogger): Promise<void> {
+  if (!github.isGitHubConfigured()) return Promise.resolve();
+  inFlight ??= poll(log)
+    .catch((err) => log.error({ err }, 'PR watcher poll failed'))
+    .finally(() => {
+      inFlight = undefined;
+    });
+  return inFlight;
 }
 
 export function startPrWatcher(log: FastifyBaseLogger) {
@@ -139,7 +157,7 @@ export function startPrWatcher(log: FastifyBaseLogger) {
     return;
   }
   const tick = async () => {
-    await poll(log).catch((err) => log.error({ err }, 'PR watcher poll failed'));
+    await pollNow(log);
     setTimeout(tick, POLL_MS);
   };
   void tick();

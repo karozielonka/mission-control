@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 
-export type IntegrationName = 'Linear' | 'GitHub' | 'Sentry';
+export type IntegrationName = 'Linear' | 'GitHub';
 
 interface RunOptions<T> {
   fastify: FastifyInstance;

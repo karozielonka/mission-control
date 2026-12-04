@@ -153,8 +153,8 @@ export async function getIssueHistory(issueId: string): Promise<LinearHistoryEnt
         history(first: 100) {
           nodes {
             createdAt
-            fromState { name }
-            toState { name }
+            fromState { name type }
+            toState { name type }
             actor { id }
             fromAssignee { id }
             toAssignee { id }
