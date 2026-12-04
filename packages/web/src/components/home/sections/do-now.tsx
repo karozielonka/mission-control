@@ -33,7 +33,6 @@ interface QueueItem {
   secondary: string;
   actionLabel: string;
   url: string;
-  later?: boolean;
 }
 
 const ALERT_STYLE: Record<PrAlertKind, { tone: ActionTone; icon: React.ReactNode }> = {
@@ -111,13 +110,12 @@ export function DoNowQueue() {
     }));
     const test = buckets.test.slice(0, 1).map((issue) => ({
       id: `test-${issue.key}`,
-      tone: "blue" as const,
+      tone: "cyan" as const,
       icon: <FlaskConical className="h-4 w-4" />,
       primary: `Pick up ${issue.key} for testing`,
       secondary: [issue.issue_type, issue.summary].filter(Boolean).join(" · "),
       actionLabel: "Open",
       url: issue.url,
-      later: true,
     }));
     return [...fix, ...review, ...merge, ...test];
   }, [buckets, now]);
@@ -215,7 +213,6 @@ function QueueCard({
       className={cn(
         "group relative flex items-center gap-3 pl-4 pr-3 py-2.5 rounded-lg border border-border/60 bg-background/20 transition-colors",
         t.rowHover,
-        item.later && "opacity-60 hover:opacity-100",
       )}
     >
       <span aria-hidden className={cn("absolute inset-y-2 left-0 w-[3px] rounded-full", t.bar)} />
@@ -225,7 +222,7 @@ function QueueCard({
       <div className={cn("p-1.5 rounded-md shrink-0", t.iconWrap, t.iconText)}>{item.icon}</div>
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-1.5">
-          <p className="text-sm text-foreground font-medium truncate">{item.primary}</p>
+          <p className="text-sm text-foreground font-medium line-clamp-2">{item.primary}</p>
           {alert && (
             <span
               title={alert.text}

@@ -18,4 +18,5 @@ export interface LinearIssue {
   // Only populated for issues in a "review" status (returned by /linear/my-issues).
   pr_url?: string;
   status_changed_at?: string;
+  module?: string | null;
 }

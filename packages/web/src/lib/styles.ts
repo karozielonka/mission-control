@@ -24,7 +24,7 @@ export const issueTypeStyle: Record<string, string> = {
   "sub-task": "bg-zinc-500/20 text-zinc-400 border-zinc-500/30",
 };
 
-export type ActionTone = "amber" | "red" | "green" | "blue";
+export type ActionTone = "amber" | "red" | "green" | "cyan";
 
 export const ACTION_TONES: Record<
   ActionTone,
@@ -51,11 +51,11 @@ export const ACTION_TONES: Record<
     btn: "bg-green-500/15 hover:bg-green-500/25 text-green-300 border-green-500/30",
     rowHover: "hover:bg-green-500/[0.04]",
   },
-  blue: {
-    bar: "bg-blue-500",
-    iconWrap: "bg-blue-500/10",
-    iconText: "text-blue-400",
-    btn: "bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border-blue-500/30",
-    rowHover: "hover:bg-blue-500/[0.04]",
+  cyan: {
+    bar: "bg-cyan-500",
+    iconWrap: "bg-cyan-500/10",
+    iconText: "text-cyan-400",
+    btn: "bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border-cyan-500/30",
+    rowHover: "hover:bg-cyan-500/[0.04]",
   },
 };

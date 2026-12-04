@@ -49,7 +49,7 @@ const ISSUE_FIELDS = `
   priorityLabel
   state { name type }
   assignee { id name }
-  labels { nodes { name } }
+  labels { nodes { name parent { name } } }
   children { nodes { id identifier title state { name } } }
 `;
 
