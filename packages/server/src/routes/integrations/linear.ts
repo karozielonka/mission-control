@@ -56,6 +56,7 @@ async function enrichReviewMetadata(issue: UpstreamLinearIssue): Promise<LinearI
 
 const PR_URL_RE = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/pull\/(\d+)/;
 const INVOLVEMENT_CONCURRENCY = 5;
+const PRE_WORK_STATE_TYPES = new Set(['triage', 'backlog', 'unstarted']);
 
 async function wasInvolvedInLinear(issueId: string, viewerId: string): Promise<boolean> {
   const history = await linear.getIssueHistory(issueId);
@@ -63,7 +64,9 @@ async function wasInvolvedInLinear(issueId: string, viewerId: string): Promise<b
     (entry) =>
       entry.fromAssignee?.id === viewerId ||
       entry.toAssignee?.id === viewerId ||
-      (entry.actor?.id === viewerId && (entry.fromState || entry.toState)),
+      (entry.actor?.id === viewerId &&
+        entry.fromState !== null &&
+        !PRE_WORK_STATE_TYPES.has(entry.fromState.type)),
   );
 }
 

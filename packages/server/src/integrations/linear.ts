@@ -91,7 +91,8 @@ export async function getUnassignedTestingIssues(): Promise<LinearIssue[]> {
       issues(
         filter: {
           assignee: { null: true },
-          state: { name: { containsIgnoreCase: "testing" } }
+          state: { name: { containsIgnoreCase: "testing" } },
+          labels: { every: { name: { neqIgnoreCase: "no qa" } } }
         }
         first: 100
       ) {
@@ -152,8 +153,8 @@ export async function getIssueHistory(issueId: string): Promise<LinearHistoryEnt
         history(first: 100) {
           nodes {
             createdAt
-            fromState { name }
-            toState { name }
+            fromState { name type }
+            toState { name type }
             actor { id }
             fromAssignee { id }
             toAssignee { id }

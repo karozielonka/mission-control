@@ -90,6 +90,10 @@ export async function getSentryIssues(environment?: string): Promise<SentryIssue
 
 // --- Live PR alerts ---
 
+export async function refreshAlerts(): Promise<PrAlert[]> {
+  return request<PrAlert[]>("/api/events/refresh", { method: "POST" });
+}
+
 export function subscribeToAlerts(handlers: {
   onRecent: (alerts: PrAlert[]) => void;
   onAlerts: (alerts: PrAlert[]) => void;

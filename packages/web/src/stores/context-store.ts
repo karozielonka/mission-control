@@ -10,10 +10,12 @@ interface ContextState {
   reviewRequestedPRs: ReviewRequestedPR[];
   sentryIssuesByEnv: Record<string, SentryIssue[]>;
   alerts: PrAlert[];
+  dismissedAlertIds: Set<string>;
   loading: Record<string, boolean>;
   errors: Record<string, string | null>;
   setAlerts: (alerts: PrAlert[]) => void;
   dismissAlert: (id: string) => void;
+  refreshAlerts: () => Promise<void>;
   fetchMyLinearIssues: () => Promise<void>;
   fetchCyclePickupCandidates: () => Promise<void>;
   fetchUnassignedTestingIssues: () => Promise<void>;
@@ -63,11 +65,21 @@ export const useContextStore = create<ContextState>((set, get) => {
     reviewRequestedPRs: [],
     sentryIssuesByEnv: {},
     alerts: [],
+    dismissedAlertIds: new Set(),
     loading: {},
     errors: {},
 
-    setAlerts: (alerts) => set({ alerts }),
-    dismissAlert: (id) => set((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) })),
+    setAlerts: (alerts) =>
+      set((s) => ({ alerts: alerts.filter((a) => !s.dismissedAlertIds.has(a.id)) })),
+    dismissAlert: (id) =>
+      set((s) => ({
+        alerts: s.alerts.filter((a) => a.id !== id),
+        dismissedAlertIds: new Set(s.dismissedAlertIds).add(id),
+      })),
+    refreshAlerts: () =>
+      run("alerts", api.refreshAlerts, (s, alerts) => ({
+        alerts: alerts.filter((a) => !s.dismissedAlertIds.has(a.id)),
+      })),
 
     fetchMyLinearIssues: () =>
       run("myLinearIssues", api.getMyLinearIssues, (_, myLinearIssues) => ({ myLinearIssues })),
@@ -113,6 +125,7 @@ export const useContextStore = create<ContextState>((set, get) => {
         s.fetchUnassignedTestingIssues(),
         s.fetchPullRequests(repos),
         s.fetchReviewRequestedPRs(),
+        s.refreshAlerts(),
         ...sentryEnvs.map((env) => s.fetchSentryIssues(env)),
       ]);
     },
