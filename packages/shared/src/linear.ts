@@ -8,7 +8,8 @@ export interface LinearIssue {
   key: string;
   summary: string;
   status: string;
-  issue_type: string;
+  status_type: string | null;
+  issue_type: string | null;
   assignee: string | null;
   story_points: number | null;
   priority: string;

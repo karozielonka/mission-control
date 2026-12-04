@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { CheckCircle2, Clock, GitPullRequest } from "lucide-react";
+import { CheckCircle2, Clock, GitPullRequest, PencilLine } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useContextStore } from "@/stores/context-store";
@@ -16,16 +16,18 @@ export function PullRequestsPanel() {
     const sorted = [...pullRequests].sort(
       (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
     );
+    const needsChanges: typeof sorted = [];
     const readyToMerge: typeof sorted = [];
     const awaitingReview: typeof sorted = [];
     const drafts: typeof sorted = [];
     for (const pr of sorted) {
       if (pr.state === "draft") drafts.push(pr);
+      else if (pr.review_state === "changes_requested") needsChanges.push(pr);
       else if (pr.review_state === "approved" && pr.state !== "closed" && pr.state !== "merged")
         readyToMerge.push(pr);
       else awaitingReview.push(pr);
     }
-    return { readyToMerge, awaitingReview, drafts };
+    return { needsChanges, readyToMerge, awaitingReview, drafts };
   }, [pullRequests]);
 
   return (
@@ -63,7 +65,7 @@ export function PullRequestsPanel() {
         </Badge>
       </div>
       <div className="overflow-y-auto flex-1">
-        {loading.pullRequests ? (
+        {loading.pullRequests && pullRequests.length === 0 ? (
           <div className="divide-y divide-border">
             {[0, 1, 2, 3].map((i) => (
               <PRRowSkeleton key={i} />
@@ -75,6 +77,14 @@ export function PullRequestsPanel() {
           <p className="text-sm text-muted-foreground p-5">No open pull requests</p>
         ) : (
           <>
+            {groups.needsChanges.length > 0 && (
+              <PRGroup
+                icon={<PencilLine className="h-3 w-3 text-orange-400" />}
+                label="Needs changes"
+                count={groups.needsChanges.length}
+                prs={groups.needsChanges}
+              />
+            )}
             {groups.readyToMerge.length > 0 && (
               <PRGroup
                 icon={<CheckCircle2 className="h-3 w-3 text-green-400" />}
