@@ -5,13 +5,6 @@ export const prBadge: Record<string, string> = {
   closed: "bg-red-500/20 text-red-400 border-red-500/30",
 };
 
-export const levelColor: Record<string, string> = {
-  error: "bg-red-500/20 text-red-400 border-red-500/30",
-  warning: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  info: "bg-blue-500/20 text-blue-400 border-blue-500/30",
-  fatal: "bg-red-700/20 text-red-300 border-red-700/30",
-};
-
 export const priorityRank: Record<string, number> = {
   highest: 0,
   high: 1,
@@ -28,23 +21,6 @@ export const issueTypeStyle: Record<string, string> = {
   subtask: "bg-zinc-500/20 text-zinc-400 border-zinc-500/30",
   "sub-task": "bg-zinc-500/20 text-zinc-400 border-zinc-500/30",
 };
-
-export const HEALTH_TONES = {
-  red: {
-    icon: "text-red-400",
-    pill: "border-red-500/30 hover:border-red-500/60 hover:bg-red-500/10",
-    open: "border-red-500/60 bg-red-500/10",
-    zero: "text-zinc-500 border-zinc-700",
-  },
-  cyan: {
-    icon: "text-cyan-400",
-    pill: "border-cyan-500/30 hover:border-cyan-500/60 hover:bg-cyan-500/10",
-    open: "border-cyan-500/60 bg-cyan-500/10",
-    zero: "text-zinc-500 border-zinc-700",
-  },
-} as const;
-
-export type HealthTone = keyof typeof HEALTH_TONES;
 
 export type ActionTone = "amber" | "red" | "green" | "blue";
 

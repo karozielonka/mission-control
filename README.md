@@ -4,9 +4,9 @@
 
 # MISSION CONTROL
 
-### One pane of glass for your PRs, reviews, tickets, and production errors.
+### One pane of glass for your PRs, reviews, and tickets.
 
-Aggregates **GitHub**, **Linear**, and **Sentry** into a single, fast dashboard so you can see what needs your attention without tab-hopping.
+Aggregates **GitHub** and **Linear** into a single, fast dashboard so you can see what needs your attention without tab-hopping.
 
 <br />
 
@@ -26,7 +26,7 @@ Aggregates **GitHub**, **Linear**, and **Sentry** into a single, fast dashboard 
 
 <img src="docs/dashboard-dark.png" alt="Mission Control dashboard — dark theme" width="100%" />
 
-<sub><em>Top errors, what you're working on, open PRs and pending reviews — at a glance.</em></sub>
+<sub><em>What you're working on, open PRs and pending reviews — at a glance.</em></sub>
 
 </div>
 
@@ -36,10 +36,10 @@ Aggregates **GitHub**, **Linear**, and **Sentry** into a single, fast dashboard 
 
 > Stop bouncing between five tabs to figure out what to work on next.
 
-- **Sentry triage** — the loudest production errors ranked by volume × recency, per environment (`prod-uk`, `stage`).
 - **Now working on** — your active Linear ticket, always in view.
 - **Pull requests** — everything awaiting review (plus drafts), with diff size, staleness, and merge-conflict flags.
 - **Reviews** — PRs waiting on *you*, and your own tickets sitting in code review.
+- **Ready to test** — unassigned tickets in testing that you can pick up (you didn't build or review them).
 - **Suggest next ticket** — surfaces the best candidates to pick up next; dismiss anything out of scope to reveal the next.
 - **Light & dark** — because of course.
 
@@ -59,8 +59,8 @@ Aggregates **GitHub**, **Linear**, and **Sentry** into a single, fast dashboard 
 ```
 ┌─────────────┐      ┌──────────────────┐      ┌──────────────┐
 │  packages/  │ HTTP │   packages/      │ API  │   GitHub     │
-│    web      │─────▶│    server        │─────▶│   Linear     │
-│ React 19 UI │◀─────│  Fastify proxy   │◀─────│   Sentry     │
+│    web      │─────▶│    server        │─────▶│              │
+│ React 19 UI │◀─────│  Fastify proxy   │◀─────│   Linear     │
 └─────────────┘      └──────────────────┘      └──────────────┘
         ▲                     │
         └── packages/shared ──┘   (shared types + API clients)
@@ -69,7 +69,7 @@ Aggregates **GitHub**, **Linear**, and **Sentry** into a single, fast dashboard 
 | Package | Stack | Role |
 | --- | --- | --- |
 | `packages/web` | React 19 · Vite · Tailwind v4 · shadcn/Radix · Zustand | The dashboard UI |
-| `packages/server` | Fastify | Proxies & normalizes GitHub / Linear / Sentry |
+| `packages/server` | Fastify | Proxies & normalizes GitHub / Linear |
 | `packages/shared` | TypeScript | Shared types and API clients |
 
 ## Quick start
@@ -99,8 +99,6 @@ All vars live in a single `.env` at the repo root. See `.env.example` for the fu
 | `PLATFORM_DIR` | Absolute path to your local platform repo checkout. The server uses this as the working directory for Claude agents. |
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | Create at https://github.com/settings/tokens with `repo` and `read:user` scopes. |
 | `LINEAR_API_KEY` | Personal API key from https://linear.app/settings/api |
-| `SENTRY_ACCESS_TOKEN` | Auth token from https://sentry.io/settings/account/api/auth-tokens/ |
-| `SENTRY_ORG` / `SENTRY_PROJECT` | Your Sentry org and project slugs |
 | `PORT` | Server port (defaults to `4000`) |
 
 ## Scripts

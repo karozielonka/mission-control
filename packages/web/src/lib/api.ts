@@ -3,7 +3,6 @@ import type {
   PrAlert,
   PullRequest,
   ReviewRequestedPR,
-  SentryIssue,
 } from "@dashboard/shared";
 
 // Re-export wire-format types so existing consumers can keep importing from
@@ -19,8 +18,6 @@ export type {
   PullRequest,
   ReviewRequestedPR,
   ReviewState,
-  SentryIssue,
-  SentryLevel,
 } from "@dashboard/shared";
 
 function resolveBaseUrl(): string {
@@ -79,13 +76,6 @@ export async function getMyPullRequests(repo: string): Promise<PullRequest[]> {
 
 export async function getReviewRequestedPRs(): Promise<ReviewRequestedPR[]> {
   return request<ReviewRequestedPR[]>("/api/integrations/github/review-requested");
-}
-
-// --- Sentry ---
-
-export async function getSentryIssues(environment?: string): Promise<SentryIssue[]> {
-  const qs = environment ? `?environment=${encodeURIComponent(environment)}` : "";
-  return request<SentryIssue[]>(`/api/integrations/sentry/issues${qs}`);
 }
 
 // --- Live PR alerts ---

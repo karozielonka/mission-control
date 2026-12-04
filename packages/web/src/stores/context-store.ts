@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { LinearIssue, PrAlert, PullRequest, ReviewRequestedPR, SentryIssue } from "@/lib/api";
+import type { LinearIssue, PrAlert, PullRequest, ReviewRequestedPR } from "@/lib/api";
 import * as api from "@/lib/api";
 
 interface ContextState {
@@ -8,7 +8,6 @@ interface ContextState {
   unassignedTestingIssues: LinearIssue[];
   pullRequests: PullRequest[];
   reviewRequestedPRs: ReviewRequestedPR[];
-  sentryIssuesByEnv: Record<string, SentryIssue[]>;
   alerts: PrAlert[];
   dismissedAlertIds: Set<string>;
   loading: Record<string, boolean>;
@@ -21,10 +20,9 @@ interface ContextState {
   fetchUnassignedTestingIssues: () => Promise<void>;
   fetchPullRequests: (repos: string[]) => Promise<void>;
   fetchReviewRequestedPRs: () => Promise<void>;
-  fetchSentryIssues: (environment: string) => Promise<void>;
   /** Fetch everything in parallel. Used for both initial load and manual refresh
    *  so the two paths can't drift. */
-  fetchAll: (repos: string[], sentryEnvs: string[]) => Promise<void>;
+  fetchAll: (repos: string[]) => Promise<void>;
 }
 
 function describeError(err: unknown): string {
@@ -63,7 +61,6 @@ export const useContextStore = create<ContextState>((set, get) => {
     unassignedTestingIssues: [],
     pullRequests: [],
     reviewRequestedPRs: [],
-    sentryIssuesByEnv: {},
     alerts: [],
     dismissedAlertIds: new Set(),
     loading: {},
@@ -108,16 +105,7 @@ export const useContextStore = create<ContextState>((set, get) => {
         reviewRequestedPRs,
       })),
 
-    fetchSentryIssues: (environment: string) =>
-      run(
-        `sentryIssues_${environment}`,
-        () => api.getSentryIssues(environment),
-        (s, issues) => ({
-          sentryIssuesByEnv: { ...s.sentryIssuesByEnv, [environment]: issues },
-        }),
-      ),
-
-    fetchAll: async (repos: string[], sentryEnvs: string[]) => {
+    fetchAll: async (repos: string[]) => {
       const s = get();
       await Promise.all([
         s.fetchMyLinearIssues(),
@@ -126,7 +114,6 @@ export const useContextStore = create<ContextState>((set, get) => {
         s.fetchPullRequests(repos),
         s.fetchReviewRequestedPRs(),
         s.refreshAlerts(),
-        ...sentryEnvs.map((env) => s.fetchSentryIssues(env)),
       ]);
     },
   };
