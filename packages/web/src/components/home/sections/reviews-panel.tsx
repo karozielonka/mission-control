@@ -10,6 +10,7 @@ import { branchMatchesIssueKey } from "../formatters";
 import { getPRIcon } from "../pr-display";
 import { IssueRowSkeleton, PRRowSkeleton } from "../skeletons";
 import { ErrorNote } from "../error-note";
+import { PANEL_IDS } from "../work-buckets";
 
 const isReviewStatus = (s: string) => /review/i.test(s);
 
@@ -36,8 +37,9 @@ export function ReviewsPanel() {
 
   return (
     <div
+      id={PANEL_IDS.reviews}
       className={cn(
-        "rounded-xl border bg-card overflow-hidden flex flex-col min-h-0",
+        "rounded-xl border bg-card overflow-hidden flex flex-col min-h-0 transition-shadow",
         total > 0 ? "border-amber-500" : "border-amber-500/40",
       )}
     >
@@ -138,7 +140,7 @@ function MineInCodeReview({
                     )}
                     {issue.status_changed_at && <WaitingBadge since={issue.status_changed_at} />}
                   </div>
-                  <p className="text-base text-foreground truncate mt-0.5">{issue.summary}</p>
+                  <p className="text-sm text-foreground line-clamp-2 mt-0.5">{issue.summary}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {prUrl && (
@@ -213,8 +215,8 @@ function AwaitingMyReview({
             >
               {getPRIcon(pr.state)}
               <div className="flex-1 min-w-0">
-                <p className="text-base text-foreground truncate">{pr.title}</p>
-                <div className="flex items-center gap-2 mt-0.5">
+                <p className="text-sm text-foreground line-clamp-2">{pr.title}</p>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 whitespace-nowrap">
                   <span className="text-[11px] font-mono text-muted-foreground">
                     {pr.repo}#{pr.number}
                   </span>

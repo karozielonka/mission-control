@@ -61,7 +61,7 @@ export function SuggestionsPanel({ onClose }: Props) {
                 <IssueTypeBadge type={issue.issue_type} />
                 <span className="text-[11px] text-indigo-400">{issue.priority}</span>
               </div>
-              <p className="text-sm text-foreground truncate mt-0.5">{issue.summary}</p>
+              <p className="text-sm text-foreground line-clamp-2 mt-0.5">{issue.summary}</p>
             </div>
             <a
               href={issue.url}

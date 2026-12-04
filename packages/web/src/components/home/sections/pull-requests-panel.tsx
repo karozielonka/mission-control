@@ -6,6 +6,7 @@ import { useContextStore } from "@/stores/context-store";
 import { PRGroup } from "../pr-row";
 import { PRRowSkeleton } from "../skeletons";
 import { ErrorNote } from "../error-note";
+import { PANEL_IDS } from "../work-buckets";
 
 export function PullRequestsPanel() {
   const pullRequests = useContextStore(({pullRequests}) => pullRequests);
@@ -32,8 +33,9 @@ export function PullRequestsPanel() {
 
   return (
     <div
+      id={PANEL_IDS.pullRequests}
       className={cn(
-        "rounded-xl border bg-card overflow-hidden flex flex-col min-h-0",
+        "rounded-xl border bg-card overflow-hidden flex flex-col min-h-0 transition-shadow",
         pullRequests.length > 0 ? "border-green-500" : "border-green-500/40",
       )}
     >

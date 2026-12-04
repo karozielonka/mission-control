@@ -2,7 +2,10 @@ import type { FastifyPluginCallback } from 'fastify';
 import type { LinearIssue, LinearSubtask } from '@dashboard/shared';
 import * as linear from '../../integrations/linear.js';
 import * as github from '../../integrations/github.js';
-import type { LinearIssue as UpstreamLinearIssue } from '../../integrations/types/linear.js';
+import type {
+  LinearHistoryEntry,
+  LinearIssue as UpstreamLinearIssue,
+} from '../../integrations/types/linear.js';
 import { mapWithConcurrency, runIntegration } from './shared.js';
 
 const isReviewStatus = (status: string): boolean => /\breview\b/i.test(status);
@@ -67,8 +70,18 @@ const INVOLVEMENT_CONCURRENCY = 5;
 const PRE_WORK_STATE_TYPES = new Set(['triage', 'backlog', 'unstarted']);
 const TESTING_EXCLUDED_PROJECTS = new Set(['DD']);
 
-async function wasInvolvedInLinear(issueId: string, viewerId: string): Promise<boolean> {
-  const history = await linear.getIssueHistory(issueId);
+const moduleOf = (issue: UpstreamLinearIssue): string | null =>
+  issue.labels.nodes.find((l) => l.parent?.name.toLowerCase() === 'module')?.name ?? null;
+
+function lastEnteredState(history: LinearHistoryEntry[], stateName: string): string | undefined {
+  return history
+    .filter((entry) => entry.toState?.name === stateName)
+    .map((entry) => entry.createdAt)
+    .sort()
+    .at(-1);
+}
+
+function wasInvolvedInLinear(history: LinearHistoryEntry[], viewerId: string): boolean {
   return history.some(
     (entry) =>
       entry.fromAssignee?.id === viewerId ||
@@ -97,17 +110,19 @@ async function wasInvolvedInPullRequests(issueId: string, login: string): Promis
   return results.some(Boolean);
 }
 
-async function isPickable(
+async function toTestingCandidate(
   issue: UpstreamLinearIssue,
   viewerId: string,
   githubLogin: string | null,
-): Promise<boolean> {
+): Promise<LinearIssue | null> {
+  const base = { ...mapLinearIssue(issue), module: moduleOf(issue) };
   try {
-    if (await wasInvolvedInLinear(issue.id, viewerId)) return false;
-    if (githubLogin && (await wasInvolvedInPullRequests(issue.id, githubLogin))) return false;
-    return true;
+    const history = await linear.getIssueHistory(issue.id);
+    if (wasInvolvedInLinear(history, viewerId)) return null;
+    if (githubLogin && (await wasInvolvedInPullRequests(issue.id, githubLogin))) return null;
+    return { ...base, status_changed_at: lastEnteredState(history, issue.state.name) };
   } catch {
-    return true;
+    return base;
   }
 }
 
@@ -145,10 +160,10 @@ export const linearRoutes: FastifyPluginCallback = (fastify, _opts, done) => {
             ? github.getCurrentUser().then((u) => u.login).catch(() => null)
             : null,
         ]);
-        const pickable = await mapWithConcurrency(issues, INVOLVEMENT_CONCURRENCY, (issue) =>
-          isPickable(issue, viewerId, githubLogin),
+        const candidates = await mapWithConcurrency(issues, INVOLVEMENT_CONCURRENCY, (issue) =>
+          toTestingCandidate(issue, viewerId, githubLogin),
         );
-        return issues.filter((_, i) => pickable[i]).map(mapLinearIssue);
+        return candidates.filter((c): c is LinearIssue => c !== null);
       },
     }),
   );

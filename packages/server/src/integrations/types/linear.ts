@@ -24,7 +24,7 @@ export interface LinearIssue {
   priorityLabel: string;
   state: LinearState;
   assignee: LinearUser | null;
-  labels: { nodes: { name: string }[] };
+  labels: { nodes: { name: string; parent?: { name: string } | null }[] };
   children: { nodes: LinearChild[] };
 }
 
