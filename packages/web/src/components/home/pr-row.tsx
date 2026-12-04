@@ -44,8 +44,8 @@ export function PRRow({ pr }: { pr: PullRequest }) {
     <div className="flex items-center gap-3 px-5 py-3 hover:bg-accent/20 transition-colors group">
       {getPRIcon(pr.state)}
       <div className="flex-1 min-w-0">
-        <p className="text-base text-foreground truncate">{pr.title}</p>
-        <div className="flex items-center gap-2 mt-0.5">
+        <p className="text-sm text-foreground line-clamp-2">{pr.title}</p>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 whitespace-nowrap">
           <span className="text-[11px] font-mono text-muted-foreground">#{pr.number}</span>
           {s.tier !== "fresh" && <AgePill since={pr.created_at} />}
           {getMergeLabel(pr.mergeable_state, pr.checks_state)}

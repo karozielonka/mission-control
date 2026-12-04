@@ -3,8 +3,7 @@ import { useContextStore } from "@/stores/context-store";
 import { WATCHED_REPOS } from "@dashboard/shared";
 import { AUTO_REFRESH_MS, REFOCUS_REFRESH_MS } from "@/lib/constants";
 import { Header } from "./sections/header";
-import { LiveAlerts } from "./sections/live-alerts";
-import { NextActions } from "./sections/next-actions";
+import { DoNowQueue } from "./sections/do-now";
 import { SuggestionsPanel } from "./sections/suggestions-panel";
 import { NowWorkingOn } from "./sections/now-working-on";
 import { PullRequestsPanel } from "./sections/pull-requests-panel";
@@ -50,7 +49,7 @@ export function HomeView() {
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden h-screen bg-background text-foreground">
-      <div className="flex-1 flex flex-col px-8 py-4 gap-3 max-w-[1600px] mx-auto w-full min-h-0">
+      <div className="flex-1 flex flex-col px-8 py-4 gap-3 max-w-[2400px] mx-auto w-full min-h-0">
         <Header
           lastRefresh={lastRefresh}
           refreshing={refreshing}
@@ -58,9 +57,7 @@ export function HomeView() {
           onSuggestNext={() => setShowSuggestions(true)}
         />
 
-        <LiveAlerts />
-
-        <NextActions />
+        <DoNowQueue />
 
         {showSuggestions && <SuggestionsPanel onClose={() => setShowSuggestions(false)} />}
 

@@ -5,6 +5,7 @@ import { useContextStore } from "@/stores/context-store";
 import { IssueTypeBadge } from "../badges";
 import { IssueRowSkeleton } from "../skeletons";
 import { ErrorNote } from "../error-note";
+import { PANEL_IDS } from "../work-buckets";
 
 export function TestingPanel() {
   const issues = useContextStore(({unassignedTestingIssues}) => unassignedTestingIssues);
@@ -15,8 +16,9 @@ export function TestingPanel() {
 
   return (
     <div
+      id={PANEL_IDS.testing}
       className={cn(
-        "rounded-xl border bg-card overflow-hidden flex flex-col min-h-0 lg:col-span-2 xl:col-span-1",
+        "rounded-xl border bg-card overflow-hidden flex flex-col min-h-0 transition-shadow lg:col-span-2 xl:col-span-1",
         total > 0 ? "border-cyan-500" : "border-cyan-500/40",
       )}
     >
@@ -70,7 +72,7 @@ export function TestingPanel() {
                     {issue.status}
                   </Badge>
                 </div>
-                <p className="text-base text-foreground truncate mt-0.5">{issue.summary}</p>
+                <p className="text-sm text-foreground line-clamp-2 mt-0.5">{issue.summary}</p>
               </div>
               <ExternalLink className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
             </a>

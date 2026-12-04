@@ -3,6 +3,7 @@ import { Moon, Sparkles, Sun } from "lucide-react";
 import { getTheme, toggleTheme } from "@/lib/theme";
 import { useContextStore } from "@/stores/context-store";
 import { StaleIndicator } from "../stale-indicator";
+import { CountBar } from "../count-bar";
 
 interface Props {
   lastRefresh: Date;
@@ -32,6 +33,8 @@ export function Header({ lastRefresh, refreshing, onRefresh, onSuggestNext }: Pr
         </h2>
       </div>
       <div className="flex items-center gap-1.5">
+        <CountBar />
+        <span aria-hidden className="mx-1 h-5 w-px bg-border" />
         <button
           type="button"
           onClick={onSuggestNext}
