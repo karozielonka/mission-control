@@ -9,12 +9,24 @@ import { NowWorkingOn } from "./sections/now-working-on";
 import { PullRequestsPanel } from "./sections/pull-requests-panel";
 import { ReviewsPanel } from "./sections/reviews-panel";
 import { TestingPanel } from "./sections/testing-panel";
+import { FocusMode } from "./focus-mode";
 
 export function HomeView() {
   const fetchAll = useContextStore(({fetchAll}) => fetchAll);
   const [lastRefresh, setLastRefresh] = useState<Date>(() => new Date());
   const [refreshing, setRefreshing] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [focus, setFocus] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (e.metaKey || e.ctrlKey || e.altKey || target?.closest("input, textarea, [contenteditable]")) return;
+      if (e.key === "f" || e.key === "F") setFocus(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     fetchAll([...WATCHED_REPOS]);
@@ -55,6 +67,7 @@ export function HomeView() {
           refreshing={refreshing}
           onRefresh={handleRefresh}
           onSuggestNext={() => setShowSuggestions(true)}
+          onFocus={() => setFocus(true)}
         />
 
         <DoNowQueue />
@@ -69,6 +82,7 @@ export function HomeView() {
           <TestingPanel />
         </div>
       </div>
+      {focus && <FocusMode onExit={() => setFocus(false)} />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Moon, Sparkles, Sun } from "lucide-react";
+import { Crosshair, Moon, Sparkles, Sun } from "lucide-react";
 import { getTheme, toggleTheme } from "@/lib/theme";
 import { useContextStore } from "@/stores/context-store";
 import { StaleIndicator } from "../stale-indicator";
@@ -10,9 +10,10 @@ interface Props {
   refreshing: boolean;
   onRefresh: () => void;
   onSuggestNext: () => void;
+  onFocus: () => void;
 }
 
-export function Header({ lastRefresh, refreshing, onRefresh, onSuggestNext }: Props) {
+export function Header({ lastRefresh, refreshing, onRefresh, onSuggestNext, onFocus }: Props) {
   const cyclePickupCandidates = useContextStore(({cyclePickupCandidates}) => cyclePickupCandidates);
   const [theme, setTheme] = useState(getTheme);
 
@@ -35,6 +36,16 @@ export function Header({ lastRefresh, refreshing, onRefresh, onSuggestNext }: Pr
       <div className="flex items-center gap-1.5">
         <CountBar />
         <span aria-hidden className="mx-1 h-5 w-px bg-border" />
+        <button
+          type="button"
+          onClick={onFocus}
+          title="Focus mode (F)"
+          aria-label="Focus mode"
+          className="inline-flex h-7 items-center gap-1.5 px-2 rounded-md text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
+        >
+          <Crosshair className="h-4 w-4" />
+          Focus
+        </button>
         <button
           type="button"
           onClick={onSuggestNext}
